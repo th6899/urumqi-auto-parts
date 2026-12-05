@@ -1,30 +1,36 @@
-# Cloudflare Pages 部署配置
+# Cloudflare Workers 部署配置（Next.js 15）
 
-## 构建设置（在 Cloudflare Pages 里填这些）
+本项目使用 `@opennextjs/cloudflare` 将 Next.js App Router 构建为 Cloudflare Worker。
 
-| 项目 | 值 |
-|------|-----|
-| Framework preset | None / 其他 |
-| Build command | `npx @cloudflare/next-on-pages@1` |
-| Build output directory | `.vercel/output/static` |
-| Root directory | `/`（留空） |
-| Node version | `20` |
+## Workers Builds 构建设置
 
-## 环境变量（必须添加）
+- Root directory：仓库根目录 `/`
+- Build command：`npx opennextjs-cloudflare build`
+- Deploy command：`npx opennextjs-cloudflare deploy`
+- Node.js：20 或更新的兼容版本
+- Wrangler 配置：使用仓库根目录的 `wrangler.toml`
 
-```
-NEXT_PUBLIC_SUPABASE_URL = https://rjvxgicjunyiakgtioxx.supabase.co
-NEXT_PUBLIC_SUPABASE_ANON_KEY = （你的 publishable key）
-SUPABASE_SERVICE_ROLE_KEY = （你的 secret key）
-NODE_VERSION = 20
-```
+也可在本地执行 `npm run preview`，通过 Workers 运行时预览。
 
-## 兼容性标志
+## 必需变量和密钥
 
-在 Settings → Functions → Compatibility flags 添加：
-`nodejs_compat`
+构建变量（Build variables）：
 
-## 部署命令不要用 wrangler deploy
+- `NEXT_PUBLIC_SUPABASE_URL`
+- `NEXT_PUBLIC_SUPABASE_ANON_KEY`
 
-如果当前设置了 Deploy command 为 `npx wrangler deploy`，请**删掉**它。
-Pages 项目只需要 Build command，不需要单独的 deploy command。
+运行时密钥（Runtime secrets）：
+
+- `SUPABASE_SERVICE_ROLE_KEY`（Secret，绝不能公开）
+- `ADMIN_ACCESS_PASSWORD`（设置一个强管理员密码）
+- `ADMIN_SESSION_SECRET`（至少 32 个随机字符）
+
+不要把 `SUPABASE_SERVICE_ROLE_KEY`、`ADMIN_ACCESS_PASSWORD` 或 `ADMIN_SESSION_SECRET` 写进仓库或 `NEXT_PUBLIC_` 变量。
+
+## 后台安全
+
+后台地址：`/admin`。未登录会跳转到 `/admin-login`。管理 API 的写入操作、文件上传和询价管理读取都需要有效管理员会话。
+
+## 数据库
+
+首次部署前，在 Supabase SQL Editor 执行 `supabase/schema.sql`（如果尚未执行）。确认 Supabase Storage 桶已按项目 schema 建立。
