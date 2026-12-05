@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server"
+export const runtime = "edge";
 import { createAdminClient } from "@/lib/supabase/admin"
 
 // GET - 获取所有轮播图

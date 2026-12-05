@@ -1,3 +1,5 @@
+export const runtime = "edge";
+
 import { NextRequest, NextResponse } from "next/server"
 import { createAdminClient } from "@/lib/supabase/admin"
 
@@ -19,13 +21,12 @@ export async function POST(request: NextRequest) {
     const ext = file.name.split(".").pop() || "jpg"
     const fileName = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`
     const arrayBuffer = await file.arrayBuffer()
-    const buffer = Buffer.from(arrayBuffer)
 
     const supabase = createAdminClient()
     const { data, error } = await supabase.storage
       .from(bucket)
-      .upload(fileName, buffer, {
-        contentType: file.type,
+      .upload(fileName, arrayBuffer, {
+        contentType: file.type || "image/jpeg",
         upsert: false,
       })
 
