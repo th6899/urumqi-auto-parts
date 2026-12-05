@@ -6,11 +6,12 @@
 
 - Root directory：仓库根目录 `/`
 - Build command：`npx opennextjs-cloudflare build`
-- Deploy command：`npx opennextjs-cloudflare deploy`
+- Production deploy command：`npx wrangler deploy`
+- Preview command：`npx wrangler preview`（非 main 分支）
 - Node.js：20 或更新的兼容版本
 - Wrangler 配置：使用仓库根目录的 `wrangler.toml`
 
-也可在本地执行 `npm run preview`，通过 Workers 运行时预览。
+也可在本地执行 `npm run preview`，通过 Workers Preview 环境预览。Workers Preview 需要 Wrangler 4.135.0 或更新版本。
 
 ## 必需变量和密钥
 
