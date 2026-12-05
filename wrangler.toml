@@ -1,4 +1,12 @@
 name = "urumqi-auto-parts"
-compatibility_date = "2024-12-01"
+main = ".open-next/worker.js"
+compatibility_date = "2026-12-05"
 compatibility_flags = ["nodejs_compat"]
-pages_build_output_dir = ".vercel/output/static"
+preview_urls = true
+
+[assets]
+directory = ".open-next/assets"
+binding = "ASSETS"
+
+[observability]
+enabled = true
