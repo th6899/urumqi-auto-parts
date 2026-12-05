@@ -22,12 +22,7 @@ async function isValidSession(token: string | undefined) {
       false,
       ["verify"]
     );
-    return await crypto.subtle.verify(
-      "HMAC",
-      key,
-      fromBase64Url(signature),
-      new TextEncoder().encode(expiresAt)
-    );
+    return await crypto.subtle.verify("HMAC", key, fromBase64Url(signature), new TextEncoder().encode(expiresAt));
   } catch {
     return false;
   }
@@ -39,26 +34,22 @@ export async function middleware(request: NextRequest) {
   const isAdminPage = path === "/admin" || path.startsWith("/admin/");
   const isInquiryPrivate = path === "/api/inquiries" && method !== "POST";
   const isUploadPrivate = path === "/api/upload";
+  const isPublicInquirySubmit = path === "/api/inquiries" && method === "POST";
   const isApiMutation =
     path.startsWith("/api/") &&
     !path.startsWith("/api/admin/") &&
+    !isPublicInquirySubmit &&
     !["GET", "HEAD", "OPTIONS"].includes(method);
   const requiresAuth = isAdminPage || isInquiryPrivate || isUploadPrivate || isApiMutation;
 
   if (!requiresAuth) return NextResponse.next();
-
   const valid = await isValidSession(request.cookies.get(COOKIE_NAME)?.value);
   if (valid) return NextResponse.next();
 
-  if (path.startsWith("/api/")) {
-    return NextResponse.json({ error: "需要管理员登录" }, { status: 401 });
-  }
-
+  if (path.startsWith("/api/")) return NextResponse.json({ error: "需要管理员登录" }, { status: 401 });
   const loginUrl = new URL("/admin-login", request.url);
   loginUrl.searchParams.set("next", path);
   return NextResponse.redirect(loginUrl);
 }
 
-export const config = {
-  matcher: ["/admin/:path*", "/api/:path*"],
-};
+export const config = { matcher: ["/admin/:path*", "/api/:path*"] };
